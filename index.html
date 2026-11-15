@@ -146,7 +146,9 @@ button,input,select{font:inherit;color:inherit}
 .tag:hover{border-color:var(--accent);color:var(--ink)}
 
 /* Seitenspalte */
-aside{display:flex;flex-direction:column;gap:20px;position:sticky;top:calc(env(safe-area-inset-top, 0px) + 16px)}
+/* Die Spalte bleibt beim Scrollen stehen. Ist sie höher als das Fenster, scrollt sie in sich, sonst wäre ihr unteres Ende nicht erreichbar. */
+aside{display:flex;flex-direction:column;gap:20px;position:sticky;top:calc(env(safe-area-inset-top, 0px) + 16px);max-height:calc(100vh - env(safe-area-inset-top, 0px) - 32px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+aside>*{flex:none}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
 .panel h3{font-size:1.15rem;margin-bottom:10px}
 .eyebrow{font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
@@ -169,6 +171,9 @@ aside{display:flex;flex-direction:column;gap:20px;position:sticky;top:calc(env(s
 .regions .rn{font-weight:700}
 .regions .rd{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;text-align:right}
 .regions .rf{grid-column:1 / -1;font-size:.86rem;color:var(--muted)}
+.regions li.mehr{display:block}
+.regions summary{cursor:pointer;font-weight:700;font-size:.9rem;padding:8px 0}
+.regions details[open] summary{margin-bottom:6px}
 
 /* Kalender */
 .calendar{padding-top:16px}
@@ -223,7 +228,8 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
 @media (max-width: 900px){
   .masthead{grid-template-columns:1fr;padding-block:24px 16px}
   .layout{grid-template-columns:1fr}
-  aside{position:static}
+  aside{position:static;max-height:none;overflow:visible}
+  .regions summary{padding:12px 0}
 }
 @media (max-width: 560px){
   .months{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -327,7 +333,7 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
     <aside>
       <section class="panel" id="profile"></section>
       <section class="panel">
-        <h3>Anbaugebiete in deiner Nähe</h3>
+        <h3>Anbaugebiete im Umkreis von 60 km</h3>
         <ul class="regions" id="regions"></ul>
       </section>
     </aside>
@@ -358,7 +364,8 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
     <p>Grenzen: Niederschlag, Wüsten- und Monsunklima, Mikroklima und einzelne Sorten bildet das Modell nicht ab. Für München weicht das Modell nur in 31 von 804 Monatswerten vom Bayerischen Saisonkalender ab, meist in Randmonaten oder wo sich die Kalender untereinander widersprechen. Für Deutschland, Österreich und die Schweiz sind die Angaben daher verlässlich, im übrigen Europa grob, außerhalb Europas nur eine Näherung. Wetter verschiebt die Ernte von Jahr zu Jahr um ein bis zwei Wochen.</p>
     <p>Rezept-Tipps: Die Detailansicht verlinkt je Sorte ein Rezept von GuteKueche.at mit mindestens 4,3 Sternen und 15 Bewertungen. Geprüft wurde je Sorte nur eine Auswahl der Rezepte, es ist also ein gut bewertetes Rezept, nicht zwingend das beste. Die Bewertungen in der App haben den Stand November 2026, aktuell stehen sie auf der Rezeptseite. Die Seite ist österreichisch geprägt, dort heißt etwa die Tomate Paradeiser. Wo kein Rezept die Regel erfüllt, gibt es keinen Tipp. Zusätzlich führt ein Link zur Rezeptsuche auf Chefkoch.de, sortiert nach Bewertung. Diese Treffer kommen direkt von Chefkoch und wurden nicht geprüft. Dort können auch Rezepte mit wenigen Bewertungen oben stehen.</p>
     <p>Fotos: Alle Bilder stammen von Wikimedia Commons und stehen unter freien Lizenzen. Urheber und Lizenz stehen in der Detailansicht jeder Sorte. Für die App wurden die Bilder quadratisch zugeschnitten und verkleinert.</p>
-    <p>Die Ortssuche nutzt eine eingebaute Liste mit rund 280 Orten und allen deutschen, österreichischen und Schweizer PLZ-Regionen. Unbekannte Orte sucht sie zusätzlich online über den kostenlosen Geodienst von Open-Meteo. Dabei wird nur der eingegebene Ortsname übertragen. Alles andere funktioniert auch ohne Internet.</p>
+    <p>Die Ortssuche nutzt eine eingebaute Liste mit rund 320 Orten und allen deutschen, österreichischen und Schweizer PLZ-Regionen. Eine Postleitzahl wird dabei nicht auf den Ort genau aufgelöst, sondern ihrer Region zugeordnet: In Deutschland bestimmen die ersten zwei Ziffern eine Regionsstadt, in einigen Anbaugebieten die ersten drei. In Österreich und der Schweiz sind es die ersten ein bis zwei Ziffern. Die App rechnet dann mit Koordinaten, Höhe und Lage dieser Stadt, ein Dorf im Umland erscheint also unter dem Namen der Regionsstadt. Die Erntezeiten verschieben sich dadurch meist nur um wenige Tage, in bergigen Regionen um mehr: Je 100 Höhenmeter sind es etwa 2,5 Tage. Wer es genauer braucht, trägt im Standortprofil die eigene Höhe ein oder gibt Koordinaten ein. Unbekannte Orte sucht sie zusätzlich online über den kostenlosen Geodienst von Open-Meteo. Dabei wird nur der eingegebene Ortsname übertragen. Alles andere funktioniert auch ohne Internet.</p>
+    <p>Anbaugebiete: Genannt werden Obst- und Gemüsegebiete, deren Rand höchstens 60 km Luftlinie von deinem Standort entfernt liegt. Bei einer PLZ zählt der Standort der Regionsstadt. Das Verzeichnis umfasst rund 100 Gebiete, vor allem in Deutschland, Österreich und der Schweiz. Es ist eine Auswahl und nicht vollständig. Jedes Gebiet und jede genannte Kultur ist mit einer Quelle belegt, meist einem Wikipedia-Artikel (Stand November 2026). Die Ausdehnung der Gebiete ist geschätzt, die Entfernungen sind deshalb Näherungen.</p>
   </details>
   <footer class="appfoot">
     <p><strong>Ohne Gewähr:</strong> Die Erntezeiten sind aus Saisonkalendern und einem einfachen Klimamodell geschätzt. Vor Ort und von Jahr zu Jahr können sie abweichen.</p>
@@ -839,25 +846,44 @@ const PLZ_DE3={"213":"Lüneburg","216":"Stade","217":"Stade","263":"Wilhelmshave
 const PLZ_AT={"1":"Wien","2":"Wiener Neustadt","3":"St. Pölten","35":"Krems an der Donau","4":"Linz","46":"Wels","5":"Salzburg","6":"Innsbruck","67":"Bregenz","68":"Feldkirch","69":"Bregenz","7":"Eisenstadt","8":"Graz","82":"Gleisdorf","9":"Klagenfurt","95":"Villach","99":"Lienz"};
 const PLZ_CH={"1":"Lausanne","12":"Genf","19":"Sion","2":"Neuchâtel","25":"Biel/Bienne","3":"Bern","39":"Sion","4":"Basel","5":"Aarau","6":"Luzern","65":"Bellinzona","66":"Locarno","69":"Lugano","7":"Chur","72":"Davos","75":"St. Moritz","8":"Zürich","84":"Winterthur","85":"Frauenfeld","9":"St. Gallen"};
 
-/* Obstanbaugebiete */
+/* Anbaugebiete: Name, Land, Breite, Länge, Kulturen, Art (o Obst, g Gemüse, b beides), Halbmesser in km.
+   Jedes Gebiet und jede Kultur ist belegt, die Quellen stehen in anbaugebiete-quellen.json. Der Halbmesser ist geschätzt. */
 const REGIONS=[
-["Altes Land","DE",53.53,9.68,"Äpfel, Kirschen, Birnen, Zwetschgen"],["Bodensee","DE",47.68,9.45,"Äpfel, Birnen, Kirschen, Beerenobst"],["Rheinland (Meckenheim)","DE",50.63,7.03,"Äpfel, Birnen, Erdbeeren"],
-["Havelland (Werder)","DE",52.38,12.93,"Äpfel, Kirschen, Sanddorn, Beeren"],["Sächsisches Obstland","DE",51.18,12.88,"Äpfel, Kirschen, Pflaumen"],["Saale-Unstrut","DE",51.20,11.75,"Wein, Äpfel, Kirschen"],
-["Fränkische Schweiz","DE",49.75,11.18,"Süßkirschen, Zwetschgen"],["Rheinhessen","DE",49.97,8.06,"Kirschen, Aprikosen, Wein"],["Südpfalz","DE",49.25,8.10,"Wein, Mandeln, Esskastanien, Feigen"],
-["Ortenau","DE",48.53,8.08,"Kirschen, Zwetschgen, Erdbeeren, Esskastanien"],["Markgräflerland","DE",47.80,7.65,"Wein, Kirschen, Zwetschgen"],["Mosel","DE",49.90,6.90,"Wein, Weinbergpfirsich"],
-["Lüneburger Heide","DE",53.00,10.20,"Heidelbeeren, Preiselbeeren"],["Mecklenburg (Ludwigslust)","DE",53.33,11.50,"Sanddorn, Äpfel"],["Neckar & Remstal","DE",48.85,9.40,"Äpfel, Kirschen, Wein"],
-["Wachau","AT",48.37,15.42,"Marillen, Wein"],["Steirisches Apfelland","AT",47.20,15.80,"Äpfel, Holunder"],["Neusiedler See","AT",47.85,16.80,"Wein, Kirschen"],
-["Thurgau","CH",47.55,9.10,"Äpfel, Birnen, Kirschen"],["Wallis","CH",46.23,7.36,"Aprikosen, Äpfel, Wein"],["Tessin","CH",46.10,8.90,"Esskastanien, Feigen, Wein"],
-["Südtirol","IT",46.50,11.30,"Äpfel, Wein"],["Val di Non","IT",46.37,11.05,"Äpfel"],["Emilia-Romagna","IT",44.40,11.90,"Birnen, Pfirsiche, Kiwis"],["Ätna (Sizilien)","IT",37.50,15.00,"Blutorangen, Pistazien"],
-["Normandie","FR",49.20,0.30,"Äpfel, Birnen"],["Lothringen","FR",48.90,6.30,"Mirabellen"],["Provence","FR",43.90,5.00,"Kirschen, Melonen, Aprikosen"],
-["Huelva","ES",37.25,-6.95,"Erdbeeren, Heidelbeeren, Himbeeren"],["Valencia","ES",39.30,-0.40,"Orangen, Mandarinen, Kakis"],["Murcia","ES",38.00,-1.13,"Zitronen, Aprikosen, Pfirsiche"],
-["Lleida","ES",41.62,0.62,"Pfirsiche, Nektarinen, Birnen"],["Kanaren","ES",28.30,-16.50,"Bananen, Avocados"],["Kent","GB",51.25,0.80,"Äpfel, Kirschen, Erdbeeren"],
-["Betuwe","NL",51.90,5.40,"Äpfel, Birnen, Kirschen"],["Grójec","PL",51.87,20.87,"Äpfel"],["Kreta","GR",35.30,24.80,"Orangen, Oliven, Avocados"],
-["Spreewald","DE",51.85,14.00,"Gurken, Meerrettich, Zwiebeln","g"],["Insel Reichenau","DE",47.69,9.06,"Salate, Tomaten, Gurken","g"],["Knoblauchsland","DE",49.50,11.03,"Salate, Rettich, Tomaten, Kohl","g"],
-["Schwetzingen","DE",49.38,8.57,"Spargel","g"],["Beelitz","DE",52.24,12.97,"Spargel, Heidelbeeren","b"],["Dithmarschen","DE",54.10,9.10,"Weißkohl, Rotkohl","g"],
-["Vorgebirge (Bornheim)","DE",50.76,6.99,"Salate, Gemüse, Erdbeeren","b"],["Vorderpfalz","DE",49.40,8.30,"Radieschen, Salate, Möhren, Spargel","g"],["Fildern","DE",48.68,9.22,"Spitzkohl (Filderkraut)","g"],
-["Abensberg","DE",48.81,11.85,"Spargel","g"],["Lüneburger Heide (Spargel)","DE",52.95,10.55,"Spargel, Kartoffeln","g"],["Marchfeld","AT",48.22,16.65,"Spargel, Zwiebeln, Gemüse","g"],
-["Seeland","CH",47.00,7.10,"Gemüse, Salate","g"],["Westland","NL",52.00,4.20,"Gewächshausgemüse","g"],["Almería","ES",36.84,-2.46,"Tomaten, Paprika, Gurken aus Gewächshäusern","g"]
+["Altes Land","DE",53.53,9.67,"Äpfel, Kirschen, Birnen","o",18],["Bodensee","DE",47.68,9.45,"Obst, Wein","o",25],["Rheinland (Meckenheim)","DE",50.63,7.02,"Äpfel, Obst","o",8],
+["Havelland (Werder)","DE",52.38,12.94,"Kirschen, Äpfel, Erdbeeren","o",10],["Sächsisches Obstland","DE",51.18,12.88,"Obst","o",10],["Saale-Unstrut","DE",51.2,11.75,"Wein","o",15],
+["Fränkische Schweiz","DE",49.75,11.18,"Kirschen","o",15],["Rheinhessen","DE",49.82,8.15,"Kirschen, Wein","o",25],["Südpfalz","DE",49.25,8.1,"Wein, Mandeln, Esskastanien, Feigen","o",15],
+["Ortenau","DE",48.53,8.08,"Zwetschgen, Erdbeeren, Äpfel","o",20],["Markgräflerland","DE",47.8,7.65,"Wein, Obst","o",15],["Mosel","DE",49.9,6.9,"Wein, Weinbergpfirsich","o",30],
+["Lüneburger Heide","DE",53,10.2,"Heidelbeeren","o",30],["Ludwigslust","DE",53.32,11.49,"Obst","o",8],["Remstal","DE",48.81,9.45,"Kirschen, Äpfel, Wein","o",15],
+["Wachau","AT",48.39,15.46,"Marillen, Wein","o",12],["Steirisches Apfelland","AT",47.2,15.8,"Äpfel","o",15],["Neusiedler See","AT",47.82,16.75,"Wein","o",15],
+["Thurgau","CH",47.55,9.1,"Äpfel, Birnen","o",18],["Wallis","CH",46.23,7.36,"Aprikosen, Birnen, Wein","o",30],["Tessin","CH",46.1,8.9,"Esskastanien, Wein","o",25],
+["Südtirol","IT",46.5,11.3,"Äpfel, Wein","o",30],["Val di Non","IT",46.37,11.03,"Äpfel","o",12],["Ätna (Sizilien)","IT",37.5,15,"Orangen, Zitronen, Pistazien","o",25],
+["Normandie","FR",49.2,0.3,"Äpfel","o",60],["Lothringen","FR",48.9,6.3,"Mirabellen","o",50],["Provence","FR",43.9,5,"Kirschen, Melonen, Aprikosen","o",50],
+["Huelva","ES",37.25,-6.95,"Erdbeeren","o",30],["Valencia","ES",39.3,-0.4,"Zitrusfrüchte","o",40],["Murcia","ES",38,-1.13,"Gemüse, Obst","b",40],
+["Lleida","ES",41.62,0.63,"Obst, Gemüse","b",30],["Kanaren","ES",28.3,-16.5,"Bananen, Tomaten","b",150],["Kent","GB",51.25,0.8,"Obst","o",35],
+["Betuwe","NL",51.9,5.4,"Obst, Gemüse","b",25],["Kreta","GR",35.3,24.8,"Oliven","o",100],["Spreewald","DE",51.85,14,"Gurken","g",18],
+["Insel Reichenau","DE",47.69,9.06,"Salate, Tomaten, Gurken","g",3],["Knoblauchsland","DE",49.5,11.02,"Salate, Rettich, Tomaten, Kohl","g",5],["Schwetzingen","DE",49.38,8.57,"Spargel","g",6],
+["Beelitz","DE",52.23,12.98,"Spargel","g",10],["Dithmarschen","DE",54.1,9.1,"Kohl","g",20],["Vorgebirge (Bornheim)","DE",50.76,6.99,"Gemüse, Obst","b",8],
+["Vorderpfalz","DE",49.4,8.3,"Radieschen, Rettich, Möhren","g",18],["Fildern","DE",48.7,9.26,"Filderkraut (Spitzkohl)","g",8],["Abensberg","DE",48.82,11.85,"Spargel","g",8],
+["Lüneburger Heide (Spargel)","DE",52.95,10.55,"Spargel","g",25],["Marchfeld","AT",48.22,16.65,"Spargel, Zwiebeln, Gemüse","g",18],["Seeland","CH",46.98,7.11,"Gemüse","g",12],
+["Westland","NL",52,4.17,"Tomaten, Gewächshausgemüse","g",10],["Almería","ES",36.84,-2.46,"Gewächshausgemüse","g",40],["Handschuhsheimer Feld","DE",49.43,8.66,"Gemüse","g",2],
+["Bergstraße","DE",49.6,8.65,"Wein, Obst, Mandeln, Kirschen","o",25],["Bruchsal","DE",49.12,8.6,"Spargel","g",8],["Lampertheim","DE",49.59,8.47,"Spargel","g",6],
+["Schrobenhausen","DE",48.56,11.26,"Spargel","g",12],["Walbeck (Niederrhein)","DE",51.5,6.24,"Spargel","g",5],["Nienburg/Weser","DE",52.64,9.21,"Spargel","g",12],
+["Burgdorf (Hannover)","DE",52.44,10.01,"Spargel","g",8],["Hessisches Ried","DE",49.8,8.5,"Spargel, Gemüse, Salate","g",20],["Albertshofen (Kitzingen)","DE",49.77,10.16,"Gemüse","g",5],
+["Bamberger Gärtnerstadt","DE",49.9,10.9,"Gemüse, Kartoffeln, Zwiebeln","g",3],["Straelen","DE",51.44,6.27,"Gemüse","g",8],["Vier- und Marschlande","DE",53.47,10.15,"Gemüse","g",8],
+["Calbe (Saale)","DE",51.9,11.78,"Zwiebeln","g",6],["Teltow","DE",52.4,13.26,"Teltower Rübchen","g",6],["Oderbruch","DE",52.7,14.25,"Gemüse","g",20],
+["Kaiserstuhl","DE",48.08,7.67,"Wein, Obst","o",10],["Höri (Bodensee)","DE",47.69,8.92,"Zwiebeln, Gemüse","g",6],["Gäuboden","DE",48.85,12.6,"Kartoffeln, Gemüse","g",20],
+["Füchtorf","DE",52.05,8.03,"Spargel","g",5],["Bardowick","DE",53.3,10.4,"Gemüse, Möhren","g",5],["Frankfurt-Oberrad","DE",50.1,8.72,"Kräuter, Gemüse","g",2],
+["Kriftel (Vordertaunus)","DE",50.08,8.47,"Erdbeeren, Äpfel","o",5],["Fahner Höhe","DE",51.05,10.77,"Obst, Kirschen","o",8],["Süßer See","DE",51.5,11.67,"Äpfel, Aprikosen, Kirschen","o",8],
+["Borthen (Dresden)","DE",50.97,13.8,"Äpfel, Erdbeeren, Kirschen","o",6],["Haseldorfer Marsch","DE",53.64,9.61,"Obst","o",8],["Langförden","DE",52.79,8.25,"Erdbeeren, Obst","o",8],
+["Witzenhausen","DE",51.34,9.86,"Kirschen","o",8],["Kalchreuth","DE",49.56,11.13,"Kirschen","o",4],["Lallinger Winkel","DE",48.8,13.1,"Obst, Äpfel","o",6],
+["Bühl (Baden)","DE",48.7,8.14,"Zwetschgen","o",8],["Merzig (Saargau)","DE",49.44,6.64,"Äpfel","o",10],["Tönisvorst","DE",51.31,6.46,"Obst","o",5],
+["Herbsleben","DE",51.12,10.83,"Spargel, Gemüse","g",5],["Sennfeld (Schweinfurt)","DE",50.04,10.26,"Gemüse","g",4],["Tuniberg","DE",48.01,7.7,"Spargel, Wein","b",5],
+["Düsseldorf-Hamm","DE",51.21,6.74,"Gemüse, Kohl","g",2],["Eferdinger Becken","AT",48.32,14.09,"Gemüse","g",10],["Scharten","AT",48.25,14.04,"Kirschen, Marillen, Äpfel","o",4],
+["Mostviertel","AT",48.1,14.8,"Birnen, Äpfel","o",30],["Kittsee","AT",48.09,17.07,"Marillen","o",4],["Wiesen (Burgenland)","AT",47.74,16.34,"Erdbeeren","o",4],
+["Thaur","AT",47.3,11.47,"Gemüse","g",4],["Pöllauer Tal","AT",47.31,15.82,"Birnen","o",6],["Lavanttal","AT",46.83,14.84,"Äpfel, Spargel","b",15],
+["Steiermark (Ölkürbis)","AT",46.85,15.85,"Kürbis","g",35],["Simmeringer Haide (Wien)","AT",48.17,16.43,"Gemüse","g",3],["Stanz bei Landeck","AT",47.15,10.55,"Zwetschgen","o",3],
+["Fricktal","CH",47.52,7.95,"Kirschen","o",10],["Baselbiet","CH",47.45,7.8,"Kirschen","o",12],["Zug","CH",47.16,8.55,"Kirschen","o",8],
+["Orbe-Ebene","CH",46.74,6.56,"Gemüse","g",8],["St. Galler Rheintal","CH",47.35,9.6,"Gemüse, Möhren, Äpfel, Birnen","b",15],["Domleschg","CH",46.75,9.43,"Äpfel, Birnen","o",6]
 ];
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -923,6 +949,27 @@ function halfStatus(w,m,h){
   if(c.peak>=4)return "peak"; if(c.harvest>=4)return c.harvest>=len-2?"season":"edge"; if(c.glass>=6)return "glass"; if(c.store>=6)return "store"; return "";
 }
 function monthCell(w,m){const c=monthCount(w,m);if(c.peak>=6)return "peak";if(c.harvest>=12)return "season";if(c.harvest>=4)return "edge";if(c.glass>=10)return "glass";if(c.store>=10)return "store";return "";}
+
+/* ---------- Anbaugebiete im Umkreis ---------- */
+const UMKREIS_KM=60;
+// Gebiete, deren Rand höchstens UMKREIS_KM vom Standort entfernt liegt, das nächste zuerst. Was weiter weg liegt, wird nicht genannt.
+// art: "o" nur Obst, "g" nur Gemüse, sonst alle. d ist die Entfernung zum Rand in km, 0 heißt: der Standort liegt im Gebiet.
+function gebieteNahe(lat,lon,art){
+  return REGIONS.filter(r=>!art||r[5]===art||r[5]==="b")
+    .map(([n,cc,la,lo,f,,hm])=>{const c=dist(lat,lon,la,lo);return {n,cc,f,c,d:Math.max(0,c-hm)};})
+    .filter(g=>g.d<=UMKREIS_KM).sort((a,b)=>a.d-b.d||a.c-b.c);
+}
+function entfTxt(d){return d<=0?"im Gebiet":"≈ "+(d<10?"<10":Math.round(d/5)*5)+" km";}
+
+/* ---------- Hinweis im Standortprofil ---------- */
+// Eine PLZ steht nur für ihre Region: Koordinaten, Höhe und Lage stammen von der Regionsstadt, nicht vom Wohnort.
+function ortHinweis(loc){
+  const hoehe=" Trag deine Höhe ein, dann wird die Berechnung genauer.";
+  if(loc.plz){const selbst=loc.elevGuess===false;
+    return "Die PLZ "+loc.plz+" gehört zur Region "+loc.name+". Koordinaten"+(selbst?"":", Höhe")+" und Lage stammen von dort, nicht von deinem Wohnort."+(selbst?"":hoehe);}
+  if(loc.elevGuess)return "Die Höhe ist "+(loc.approxFrom?"vom nächsten Ort ("+loc.approxFrom+") übernommen":"geschätzt")+"."+hoehe;
+  return "";
+}
 
 /* ---------- Sortensuche ---------- */
 // Wo eine Art im Monat m steht. Dieselbe Einteilung nutzen die Liste und die Treffer der Sortensuche.
@@ -1200,7 +1247,7 @@ function renderProfile(W){
       <div class="gauge-scale num"><span>30° warm</span><span>Referenz 51,5°</span><span>66° kühl</span></div>
       <div class="loc-sub num" style="margin-top:6px">Effektiver Breitengrad: ${e.toFixed(1).replace(".",",")}°</div>
     </div>
-    ${loc.elevGuess?`<p class="note">Die Höhe ist ${loc.approxFrom?"vom nächsten Ort ("+esc(loc.approxFrom)+") übernommen":"geschätzt"}. Trag deine Höhe ein, dann wird die Berechnung genauer.</p>`:""}
+    ${ortHinweis(loc)?`<p class="note">${esc(ortHinweis(loc))}</p>`:""}
     ${!inEurope?`<p class="note">Außerhalb Europas sind die Angaben nur eine grobe Näherung.</p>`:""}`;
   $("elev").addEventListener("change",ev=>{const v=parseFloat(ev.target.value);if(!isFinite(v))return;loc.elev=Math.round(v);loc.elevGuess=false;loc.eff=effLat(loc);setLocation(loc);});
   $("lage").addEventListener("change",ev=>{loc.lage=ev.target.value;loc.eff=effLat(loc);setLocation(loc);});
@@ -1208,10 +1255,14 @@ function renderProfile(W){
 
 function renderRegions(){
   const loc=state.loc;
-  const want=state.kind==="obst"?"o":state.kind==="gemuese"?"g":null;
-  const list=REGIONS.filter(r=>!want||(r[5]||"o")===want||r[5]==="b").map(([n,cc,lat,lon,f])=>({n,cc,f,d:dist(loc.lat,loc.lon,lat,lon)})).sort((a,b)=>a.d-b.d).slice(0,5);
-  $("regions").innerHTML=list.map(r=>`<li><span class="rn">${esc(r.n)}</span><span class="rd">≈ ${r.d<10?"<10":Math.round(r.d/5)*5} km</span><span class="rf">${esc(r.f)} · ${COUNTRY[r.cc]}</span></li>`).join("")+
-    (list[0].d>1500?`<li class="rf">Im Verzeichnis sind vor allem europäische Anbaugebiete enthalten.</li>`:"");
+  const art=state.kind==="obst"?"o":state.kind==="gemuese"?"g":null;
+  const list=gebieteNahe(loc.lat,loc.lon,art);
+  const li=r=>`<li><span class="rn">${esc(r.n)}</span><span class="rd">${entfTxt(r.d)}</span><span class="rf">${esc(r.f)} · ${COUNTRY[r.cc]}</span></li>`;
+  // Die ersten fünf stehen offen, der Rest hinter „Weitere anzeigen“. Der Zustand bleibt beim Neuzeichnen erhalten.
+  const offen=!!document.querySelector("#regions details[open]");
+  const wort=art==="o"?"Obstanbaugebiet":art==="g"?"Gemüseanbaugebiet":"Anbaugebiet";
+  $("regions").innerHTML=!list.length?`<li class="rf">Im Umkreis von ${UMKREIS_KM} km ist kein ${wort} verzeichnet. Das Verzeichnis ist eine Auswahl bekannter Gebiete, vor allem in Deutschland, Österreich und der Schweiz.</li>`:
+    list.slice(0,5).map(li).join("")+(list.length>5?`<li class="mehr"><details${offen?" open":""}><summary>Weitere anzeigen (${list.length-5})</summary><ul class="regions">${list.slice(5).map(li).join("")}</ul></details></li>`:"");
 }
 
 function renderCalendar(W){
